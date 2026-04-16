@@ -46,3 +46,5 @@
 1. Clone this repository:
    ```bash
    git clone https://gitee.com/lanslotte2/meson.git
+2. For more information, please contact：
+   zhangrui@usesoon.com.
