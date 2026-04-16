@@ -1,0 +1,177 @@
+﻿<Window xmlns:tb="http://www.hardcodet.net/taskbar"  x:Class="MesonApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:UserControls="clr-namespace:MesonApp.UserControls"
+        xmlns:conv="clr-namespace:MesonApp.Converters"
+        Title="Meson" Icon="/Assets/logo_48.ico" WindowStartupLocation="CenterScreen" Width="1000" Height="600" Closing="Window_Closing">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisibility"/>
+        <conv:NullToBoolConverter x:Key="NullToBool"/>
+        <conv:LinkArrowConverter x:Key="LinkArrow"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- 菜单栏 -->
+            <RowDefinition Height="Auto"/>
+            <!-- 工具区 -->
+            <RowDefinition Height="*"/>
+            <!-- 主内容区 -->
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0">
+            <Menu.Resources>
+                <Style TargetType="MenuItem">
+                    <Setter Property="Height" Value="25"/>
+                    <Setter Property="Padding" Value="10,5"/>
+                </Style>
+            </Menu.Resources>
+            <MenuItem Header="文件">
+                <MenuItem Header="新建" Click="MenuNewTask_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Assets/new_48.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Name="MenuOpenTask" Header="打开.."></MenuItem>
+                <Separator/>
+                <MenuItem Header="导入.."/>
+                <Separator/>
+                <MenuItem Header="保存(S)" InputGestureText="Ctrl+S" Command="{Binding SaveCommand, RelativeSource={RelativeSource AncestorType=Window}}" IsEnabled="{Binding SelectedTask, Converter={StaticResource NullToBool}}">
+                    <MenuItem.Icon>
+                        <Image Source="/Assets/save_48.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="退出" Click="taskbarIconMenu2_Click"/>
+            </MenuItem>
+            <MenuItem Header="编辑">
+                <MenuItem Header="下一步"/>
+            </MenuItem>
+            <MenuItem Header="工具">
+                <MenuItem Header="属性(F4)" InputGestureText="F4" Command="{Binding TogglePropCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <MenuItem.Icon>
+                        <Image Source="/Assets/prop_48.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="选项">
+                    <MenuItem.Icon>
+                        <Image Source="/Assets/setting_48.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="执行">
+                <MenuItem Header="运行(F5)" InputGestureText="F5">
+                    <MenuItem.Icon>
+                        <Image Source="/Assets/run_48.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="停止(F6)" InputGestureText="F6">
+                    <MenuItem.Icon>
+                        <Image Source="/Assets/stop_48.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+        </Menu>
+
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding SelectedTask, Converter={StaticResource NullToVisibility}}">
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedTask.Name}" Margin="5,0,10,0" Width="200">
+                    <Run Text="当前任务：" />
+                    <Run Text="{Binding SelectedTask.Name}" Foreground="Red"/>
+                </TextBlock>
+                <Button Content="添加节点" Command="{Binding AddNodeCommand}" Margin="2,0,2,0" Width="50" Height="30"/>
+                <Button Content="删除节点" Command="{Binding DeleteNodeCommand}" Margin="2,0,2,0" Width="50" Height="30"/>
+                <Button Content="查看节点" Command="{Binding ViewNodeCommand}" Margin="2,0,2,0" Width="50" Height="30"/>
+                <Button Content="保存" Command="{Binding SaveCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="2,0,2,0" Width="50" Height="30"/>
+                <Button Content="导出JSON" Command="{Binding ExportToJsonCommand}" Margin="2,0,2,0" Width="50" Height="30"/>
+            </StackPanel>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding SelectedTask, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}">
+                <TextBlock VerticalAlignment="Center" Margin="5,0,10,0">尚未选择任务..</TextBlock>
+            </StackPanel>
+            <Separator Grid.Row="1" Background="#FFA0A0A0" Margin="0,4,0,0"/>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Name="propColumnDefinition" Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" SizeChanged="ScrollViewer_SizeChanged">
+                    <Canvas>
+                        <!-- 节点层 -->
+                        <ItemsControl ItemsSource="{Binding Nodes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="Black" BorderThickness="1" 
+                                    Background="LightBlue" CornerRadius="5"
+                                    Width="{Binding Width}" Height="{Binding Height}"
+                                    MouseLeftButtonDown="Border_MouseLeftButtonDown">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="查看节点" Command="{Binding DataContext.ViewNodeWithParamCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
+                                                <MenuItem Header="删除节点" Command="{Binding DataContext.DeleteNodeWithParamCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <TextBlock Text="{Binding Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 连接线层 -->
+                        <ItemsControl ItemsSource="{Binding Linklines}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Path Stroke="Black" StrokeThickness="2" Fill="Black" Data="{Binding Points, Converter={StaticResource LinkArrow}}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Canvas>
+                </ScrollViewer>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Width="2" HorizontalAlignment="Stretch" ResizeDirection="Columns" Background="#FFA0A0A0"/>
+            <Border Grid.Column="2" Visibility="{Binding IsPanelVisible, Converter={StaticResource BoolToVisibility}}" MinWidth="200">
+                <UserControls:UcProp/>
+            </Border>
+        </Grid>
+
+
+        <tb:TaskbarIcon Name="taskbarIcon" IconSource="/Assets/logo_48.ico" ToolTipText="Meson" Visibility="Collapsed" TrayLeftMouseDoubleClick="taskbarIconMenu1_Click">
+            <tb:TaskbarIcon.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Name="taskbarIconMenu1" Header="主界面" Click="taskbarIconMenu1_Click"/>
+                    <MenuItem Name="taskbarIconMenu2" Header="退出系统" Click="taskbarIconMenu2_Click"/>
+                </ContextMenu>
+            </tb:TaskbarIcon.ContextMenu>
+        </tb:TaskbarIcon>
+    </Grid>
+</Window>

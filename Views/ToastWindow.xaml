@@ -1,0 +1,28 @@
+﻿<Window x:Class="MesonApp.Views.ToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MesonApp.Views"
+        mc:Ignorable="d"
+        Title="ToastWindow"
+        SizeToContent="WidthAndHeight"
+        WindowStyle="None" 
+        AllowsTransparency="True" 
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen" MinWidth="150" MinHeight="30">
+    <Border CornerRadius="4" 
+            Background="#FF2D2D30" 
+            BorderBrush="#FF0078D7" 
+            BorderThickness="1">
+        <TextBlock x:Name="MessageText" 
+                   Text="提示信息" 
+                   Foreground="White" 
+                   FontSize="13"
+                   HorizontalAlignment="Center" 
+                   VerticalAlignment="Center"
+                   Margin="10,5,10,5"/>
+    </Border>
+</Window>

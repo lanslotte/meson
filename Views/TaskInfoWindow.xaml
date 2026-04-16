@@ -1,0 +1,38 @@
+﻿<Window x:Class="MesonApp.Views.TaskInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MesonApp.Views"
+        mc:Ignorable="d"
+        Icon="/Assets/new_48.png"
+        Title="任务信息" Height="330" Width="500" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize">
+    <Grid>
+        <StackPanel Grid.Row="0" Margin="50,10,50,10">
+            <!-- 任务名称 -->
+            <TextBlock Text="任务名称:"/>
+            <TextBox Name="tbTaskName" Text="{Binding TaskInfo.Name, UpdateSourceTrigger=PropertyChanged}" Padding="5" Margin="0,5,0,0"/>
+
+            <!-- 任务备注 -->
+            <TextBlock Text="任务备注:" Margin="0,10,0,0"/>
+            <TextBox Text="{Binding TaskInfo.Comment, UpdateSourceTrigger=PropertyChanged}" 
+                         MinLines="4" 
+                         TextWrapping="Wrap" 
+                         AcceptsReturn="True" 
+                         VerticalScrollBarVisibility="Auto" Height="95" Padding="5" Margin="0,5,0,0"/>
+
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <CheckBox Name="cbSelectThisTask" Grid.Column="0" Content="保存后立即打开此任务" VerticalContentAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Name="btnSave" Content="保存" Click="btnSave_Click" Width="70" Margin="0,0,5,0" Height="30"/>
+                    <Button Content="关闭" Width="70" Height="30" Click="btnClose_Click"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+    </Grid>
+</Window>
